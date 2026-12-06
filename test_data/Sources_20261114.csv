@@ -1,0 +1,5 @@
+"Id","Name","Type","Url","Connector","CreatedAt"
+"2d1c2fa8-4f68-45bd-8169-9cddc50ac497",Example,website,https://example.com,website,2026-11-07 22:42:04.773 +0530
+"2209f4f5-ee91-4470-aa2c-07e730af7d45",Test,website,https://www.w3.org/standards/,website,2026-11-10 11:16:12.279 +0530
+"2dc983c1-e970-487e-aa99-7588d915df05",MDN Web Docs,website,https://developer.mozilla.org/en-US/docs/Web/HTML,website,2026-11-11 11:03:07.456 +0530
+"6b425f33-9a44-49c9-b8bb-61385f69f28e",W3C HTML Spec,website,https://www.w3.org/TR/html/,website,2026-11-11 11:13:44.749 +0530

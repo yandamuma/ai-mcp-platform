@@ -1,0 +1,63 @@
+# Production deployment with PostgreSQL and API
+# Usage: docker compose -f docker-compose.prod.yml up -d
+#
+# Required environment variables (create .env file):
+#   CONNECTION_STRING=Host=postgres;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=your-secure-password
+#   API_KEY=your-strong-api-key
+#   GITHUB_TOKEN=your-github-token (optional)
+#   CLOUD_SAFETY_ALLOW_CLOUD=true
+
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ai-mcp-postgres-prod
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ai_mcp_platform
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ai_mcp_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_mcp_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    container_name: ai-mcp-api-prod
+    environment:
+      ConnectionStrings__Default: ${CONNECTION_STRING}
+      ApiKey: ${API_KEY}
+      GitHub__Token: ${GITHUB_TOKEN}
+      CloudSafety__AllowCloud: ${CLOUD_SAFETY_ALLOW_CLOUD:-true}
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+volumes:
+  ai_mcp_prod_data:

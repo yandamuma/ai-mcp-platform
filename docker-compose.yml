@@ -1,0 +1,40 @@
+# Local-only development stack. No cloud services. Do not point this at AWS/Azure/GCP.
+# Prereqs (Windows): Docker Desktop (WSL2 backend recommended/enabled by installer on modern Windows).
+#
+# Usage:
+#   docker compose up -d postgres
+#   (optional, future AWS-local testing) docker compose --profile aws-local up -d floci
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ai-mcp-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_mcp_platform
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ai_mcp_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_mcp_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Optional local AWS API emulator (Floci) for future AWS-shaped integrations.
+  # Off by default; start only with: docker compose --profile aws-local up -d floci
+  # Configure SDKs with AWS_ENDPOINT_URL=http://localhost:4566 (local only).
+  floci:
+    image: floci/floci:latest
+    container_name: ai-mcp-floci
+    profiles: ["aws-local"]
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      FLOCI_STORAGE_MODE: hybrid
+    restart: unless-stopped
+
+volumes:
+  ai_mcp_data:

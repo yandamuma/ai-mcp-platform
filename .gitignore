@@ -1,0 +1,96 @@
+# Build outputs
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# .NET
+*.user
+*.suo
+*.userprefs
+*.usertasks
+*.cache
+*.vspscc
+*.vssscc
+.builds
+*.sln.cache
+
+# User secrets & local config
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+*.secret
+**/secrets/
+
+# IDE & Editor
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+coverage/
+*.cobertura.xml
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# NuGet packages (restored at build)
+packages/
+*.nupkg
+*.snupkg
+
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+ehthumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+
+# Rider
+.idea/
+
+# JetBrains Rider coverage
+*.dotCover
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# Code coverage
+.coverlet/
+
+# Local DB
+*.mdf
+*.ldf
+
+# Azure
+*.publishsettings
+*.pfx
+*.cer
+
+# Environment files (don't commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars

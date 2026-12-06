@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ai-mcp-platform-api-local-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EnterpriseKnowledgePlatform.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
+    <ProjectReference Include="../Core/Domain/EnterpriseKnowledgePlatform.Domain.csproj" />
+    <ProjectReference Include="../Core/Contracts/EnterpriseKnowledgePlatform.Contracts.csproj" />
+    <ProjectReference Include="../Core/Application/EnterpriseKnowledgePlatform.Application.csproj" />
+    <ProjectReference Include="../Infrastructure/Persistence/EnterpriseKnowledgePlatform.Persistence.csproj" />
+    <ProjectReference Include="../Infrastructure/Search/EnterpriseKnowledgePlatform.Search.csproj" />
+    <ProjectReference Include="../Connectors/Website/EnterpriseKnowledgePlatform.Connectors.Website.csproj" />
+    <ProjectReference Include="../Connectors/Markdown/EnterpriseKnowledgePlatform.Connectors.Markdown.csproj" />
+    <ProjectReference Include="../Connectors/Pdf/EnterpriseKnowledgePlatform.Connectors.Pdf.csproj" />
+    <ProjectReference Include="../Connectors/GitHub/EnterpriseKnowledgePlatform.Connectors.GitHub.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+</Project>
