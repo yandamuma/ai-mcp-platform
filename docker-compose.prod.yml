@@ -1,26 +1,21 @@
-# Production deployment with PostgreSQL and API
-# Usage: docker compose -f docker-compose.prod.yml up -d
-#
-# Required environment variables (create .env file):
-#   CONNECTION_STRING=Host=postgres;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=your-secure-password
-#   API_KEY=your-strong-api-key
-#   GITHUB_TOKEN=your-github-token (optional)
-#   CLOUD_SAFETY_ALLOW_CLOUD=true
-
-version: '3.8'
+# Production Docker Compose for EC2
+# Usage:
+# 1. Copy to EC2: scp docker-compose.prod.yml ubuntu@<host>:/home/ubuntu/ai-mcp-platform/docker-compose.yml
+# 2. Create .env file with secrets
+# 3. Run: docker compose up -d
 
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: ai-mcp-postgres-prod
+    container_name: ai-mcp-postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ai_mcp_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5432:5432"
-    volumes:
-      - ai_mcp_prod_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ai_mcp_platform"]
       interval: 10s
@@ -30,20 +25,18 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 1G
         reservations:
           memory: 512M
 
   api:
-    build:
-      context: .
-      dockerfile: src/Api/Dockerfile
-    container_name: ai-mcp-api-prod
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+    container_name: ai-mcp-api
     environment:
-      ConnectionStrings__Default: ${CONNECTION_STRING}
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=${POSTGRES_PASSWORD}
       ApiKey: ${API_KEY}
       GitHub__Token: ${GITHUB_TOKEN}
-      CloudSafety__AllowCloud: ${CLOUD_SAFETY_ALLOW_CLOUD:-true}
+      CloudSafety__AllowCloud: "true"
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
     ports:
@@ -58,6 +51,12 @@ services:
           memory: 1G
         reservations:
           memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  ai_mcp_prod_data:
+  postgres_data:
+    driver: local
