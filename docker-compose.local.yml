@@ -1,0 +1,35 @@
+# Local Development with External PostgreSQL
+# Usage: docker compose -f docker-compose.local.yml --env-file .env.local up -d
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    container_name: ai-mcp-api-local
+    environment:
+      # Use host.docker.internal to reach host's PostgreSQL
+      ConnectionStrings__Default: Host=host.docker.internal;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=${POSTGRES_PASSWORD}
+      ApiKey: ${API_KEY}
+      GitHub__Token: ${GITHUB_TOKEN}
+      CloudSafety__AllowCloud: "true"
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "8080:8080"
+    volumes:
+      # Optional: hot reload for development
+      - ./src:/src
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 800M
+        reservations:
+          memory: 300M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
