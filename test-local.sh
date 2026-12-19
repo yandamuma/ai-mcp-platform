@@ -40,21 +40,21 @@ echo ""
 echo "=== Testing Endpoints ==="
 
 echo "1. Health Live:"
-curl -s -H "X-Api-Key: $API_KEY" http://localhost:8080/health/live | jq .
+curl -s -H "X-Api-Key: $API_KEY" http://localhost:8080/health/live
 
 echo ""
 echo "2. Health Ready:"
-curl -s -H "X-Api-Key: $API_KEY" http://localhost:8080/health/ready | jq .
+curl -s -H "X-Api-Key: $API_KEY" http://localhost:8080/health/ready
 
 echo ""
 echo "3. Ingest Test:"
 curl -s -H "X-Api-Key: $API_KEY" -X POST http://localhost:8080/ingest \
   -H "Content-Type: application/json" \
-  -d '{"sourceType":"website","source":"https://example.com"}' | jq .
+  -d '{"sourceType":"website","source":"https://example.com"}'
 
 echo ""
 echo "4. Search Test:"
-curl -s -H "X-Api-Key: $API_KEY" "http://localhost:8080/search?q=test&limit=5" | jq .
+curl -s -H "X-Api-Key: $API_KEY" "http://localhost:8080/search?q=test&limit=5"
 
 echo ""
 echo "=== All Tests Passed ==="
