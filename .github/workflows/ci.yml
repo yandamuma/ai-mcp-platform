@@ -149,14 +149,22 @@ jobs:
 
       - name: Test Docker image health check
         run: |
+          # Create a network to connect to the postgres service
+          docker network create test-network || true
+
+          # Connect postgres service to our network
+          docker network connect test-network $(docker ps -q --filter "name=postgres") 2>/dev/null || true
+
+          # Run API container on the same network
           docker run -d --name test-api \
-            --network host \
-            -e ConnectionStrings__Default="Host=localhost;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=postgres" \
+            --network test-network \
+            -e ConnectionStrings__Default="Host=postgres;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=postgres" \
             -e ApiKey=test-key \
             -e CloudSafety__AllowCloud=true \
-            -p 8080:8080 \
             ai-mcp-platform:latest
           sleep 15
-          curl -f http://localhost:8080/health/ready || (docker logs test-api && exit 1)
+          # Test from within the network
+          docker run --rm --network test-network curlimages/curl:latest -f http://test-api:8080/health/ready || (docker logs test-api && exit 1)
           docker stop test-api
           docker rm test-api
+          docker network rm test-network || true
