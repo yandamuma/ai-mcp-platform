@@ -13,6 +13,8 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    outputs:
+      build-artifacts: ${{ steps.upload-artifacts.outputs.artifact-name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,6 +29,16 @@ jobs:
 
       - name: Build
         run: dotnet build src/Api/EnterpriseKnowledgePlatform.Api.csproj --no-restore --configuration Release
+
+      - name: Upload build artifacts for CodeQL
+        id: upload-artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            src/**/bin/Release/
+            src/**/obj/Release/
+          retention-days: 1
 
   test:
     name: Tests
@@ -81,15 +93,31 @@ jobs:
   security:
     name: Security Scan
     runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      security-events: write
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Run security scan (CodeQL)
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: build-artifacts
+
+      - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: csharp
           queries: security-extended,security-and-quality
+          build-mode: none
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
@@ -122,12 +150,13 @@ jobs:
       - name: Test Docker image health check
         run: |
           docker run -d --name test-api \
-            -e ConnectionStrings__Default="Host=host.docker.internal;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=postgres" \
+            --network host \
+            -e ConnectionStrings__Default="Host=localhost;Port=5432;Database=ai_mcp_platform;Username=postgres;Password=postgres" \
             -e ApiKey=test-key \
             -e CloudSafety__AllowCloud=true \
             -p 8080:8080 \
             ai-mcp-platform:latest
-          sleep 10
+          sleep 15
           curl -f http://localhost:8080/health/ready || (docker logs test-api && exit 1)
           docker stop test-api
           docker rm test-api
